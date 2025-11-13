@@ -156,7 +156,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -796,7 +796,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -1431,7 +1431,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -2062,7 +2062,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -2684,7 +2684,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -3299,7 +3299,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -3907,7 +3907,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -4495,7 +4495,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -5075,7 +5075,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -5650,7 +5650,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -6212,7 +6212,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -6768,7 +6768,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -7421,7 +7421,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -8084,7 +8084,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -8751,7 +8751,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+async def store_refresh_token(jti: str, username: str, expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
