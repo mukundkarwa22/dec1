@@ -4,7 +4,7 @@ from ..repositories.labor_repo import create_laborer, list_laborers
 from ..models import Laborer, LaborerCreate
 from typing import List
 
-router = APIRouter(prefix="", tags=["General"]))
+router = APIRouter(prefix="", tags=["General"])
 
 @router.post("/laborers", response_model=Laborer)
 async def create_laborer_endpoint(laborer_data: LaborerCreate):
