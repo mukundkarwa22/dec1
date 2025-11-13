@@ -5,7 +5,7 @@ from ..services.labor_assignment_service import assign_work, update_work
 from ..models import LaborAssignmentCreate, LaborAssignmentUpdate, LaborAssignment
 from ..utils.jwt import verify_token
 
-router = APIRouter(prefix="", tags=["Labor Assignments"]))
+router = APIRouter(prefix="", tags=["Labor Assignments"])
 
 @router.post("/labor-assignments", response_model=LaborAssignment, summary="Create labor assignment", description="Manager assigns work to a laborer for a product.")
 @requires_role("MANAGER")
