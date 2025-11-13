@@ -6,7 +6,7 @@ from ..db import db
 from ..models import Product, ProductCreate
 from typing import List
 
-router = APIRouter(prefix="", tags=["General"]))
+router = APIRouter(prefix="", tags=["General"])
 
 @router.post("/products", response_model=Product, summary="Create a product", description="Admins can create a new product.")
 @requires_role("ADMIN")
