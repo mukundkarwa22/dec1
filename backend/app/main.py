@@ -31,9 +31,11 @@ logging.basicConfig(level=logging.INFO)
 
 from .routes.labor_assignments import router as labor_assignments_router
 from .routes.orders import router as orders_router
+from .routes.reports import router as reports_router
 
 app.include_router(labor_assignments_router)
 app.include_router(orders_router)
+app.include_router(reports_router)
 
 
 openapi_tags = [
