@@ -1,0 +1,16 @@
+
+{
+  "id": "decoflow",
+  "plugins": [
+    {
+      "name": "dockerfile",
+      "build": {
+        "dockerfilePath": "backend/Dockerfile.prod"
+      }
+    }
+  ],
+  "variables": [
+    { "key": "MONGO_URL", "value": "mongodb://mongo:27017/decoflow" },
+    { "key": "SECRET_KEY", "value": "replace_me" }
+  ]
+}

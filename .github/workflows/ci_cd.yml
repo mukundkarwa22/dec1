@@ -1,0 +1,55 @@
+
+name: CI-CD Deploy
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-test-push-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install deps
+      run: |
+        cd backend
+        pip install -r requirements.txt
+        pip install pytest pytest-asyncio httpx coverage
+
+    - name: Run tests
+      run: |
+        cd backend/app
+        coverage run -m pytest --disable-warnings --maxfail=1
+        coverage xml
+
+    - name: Build Docker image
+      run: |
+        docker build -t ghcr.io/${{ github.repository_owner }}/decoflow:latest -f backend/Dockerfile.prod .
+
+    - name: Login to GHCR
+      uses: docker/login-action@v2
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - name: Push to GHCR
+      run: |
+        docker push ghcr.io/${{ github.repository_owner }}/decoflow:latest
+
+    - name: Deploy to Render (optional)
+      if: env.RENDER_SERVICE_ID != ''
+      run: |
+        echo "Triggering Render deployment - requires RENDER_API_KEY and RENDER_SERVICE_ID secrets"
+        # Uncomment and implement Render API triggers if desired

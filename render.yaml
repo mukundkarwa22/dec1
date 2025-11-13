@@ -1,0 +1,12 @@
+
+services:
+  - type: web
+    name: decoflow-backend
+    env: docker
+    plan: free
+    dockerfilePath: backend/Dockerfile.prod
+    envVars:
+      - key: MONGO_URL
+        value: ${MONGO_URL}
+      - key: SECRET_KEY
+        fromDatabase: null
