@@ -7,8 +7,7 @@ from ..utils.jwt import verify_token
 router = APIRouter(prefix="", tags=["Orders"])
 
 @router.post("/orders", summary="Create order", description="Create a new customer order with items.")
-@requires_role("MANAGER")
-async def create_order(order: dict, username: str = Depends(verify_token)):
+async def create_order(order: dict, username: str = Depends(verify_token), user=Depends(requires_role("MANAGER"))):
     try:
         res = await create_new_order(order)
         return res
