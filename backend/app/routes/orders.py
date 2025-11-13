@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from ..services.order_service import create_new_order, get_order_details, get_orders_list
 from ..utils.jwt import verify_token
 
-router = APIRouter(prefix="", tags=["Orders"]))
+router = APIRouter(prefix="", tags=["Orders"])
 
 @router.post("/orders", summary="Create order", description="Create a new customer order with items.")
 @requires_role("MANAGER")
