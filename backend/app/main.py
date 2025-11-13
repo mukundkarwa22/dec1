@@ -42,7 +42,8 @@ openapi_tags = [
     {"name":"Auth", "description":"Authentication endpoints (login, refresh, logout)"},
     {"name":"Products", "description":"Product CRUD endpoints"},
     {"name":"Orders", "description":"Order management endpoints"},
-    {"name":"Labor Assignments", "description":"Work assignment and progress endpoints"}
+    {"name":"Labor Assignments", "description":"Work assignment and progress endpoints"},
+    {"name":"Reports", "description":"Reporting and analytics endpoints"}
 ]
 app.openapi_tags = openapi_tags
 
