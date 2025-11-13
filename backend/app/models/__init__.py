@@ -129,7 +129,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -769,7 +769,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -1404,7 +1404,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -2035,7 +2035,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -2657,7 +2657,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -3272,7 +3272,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -3880,7 +3880,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -4468,7 +4468,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -5048,7 +5048,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -5623,7 +5623,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -6185,7 +6185,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -6741,7 +6741,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -7394,7 +7394,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -8057,7 +8057,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
@@ -8724,7 +8724,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None):
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     try:
         payload = jwt.decode(credentials.credentials, SECRET_KEY, algorithms=["HS256"])
-        username: str = Field(..., example="Red Toran") = payload.get("sub")
+        username = payload.get("sub")
         if username is None:
             raise HTTPException(status_code=401, detail="Invalid token")
         return username
