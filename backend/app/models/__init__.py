@@ -136,7 +136,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -156,7 +156,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -169,10 +169,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -190,7 +190,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -211,7 +211,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -249,7 +249,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -290,7 +290,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -305,7 +305,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -321,12 +321,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -334,7 +334,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -365,7 +365,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -386,7 +386,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -397,7 +397,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -432,19 +432,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -466,7 +466,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -515,7 +515,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -595,7 +595,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -646,7 +646,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -776,7 +776,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -796,7 +796,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -809,10 +809,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -830,7 +830,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -851,7 +851,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -889,7 +889,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -930,7 +930,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -945,7 +945,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -961,12 +961,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -974,7 +974,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -1005,7 +1005,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -1026,7 +1026,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -1037,7 +1037,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -1072,19 +1072,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -1106,7 +1106,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -1155,7 +1155,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -1235,7 +1235,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -1286,7 +1286,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -1411,7 +1411,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -1431,7 +1431,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -1444,10 +1444,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -1465,7 +1465,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -1486,7 +1486,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -1524,7 +1524,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -1565,7 +1565,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -1580,7 +1580,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -1596,12 +1596,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -1609,7 +1609,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -1640,7 +1640,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -1661,7 +1661,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -1672,7 +1672,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -1707,19 +1707,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -1741,7 +1741,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -1790,7 +1790,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -1870,7 +1870,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -1921,7 +1921,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -2042,7 +2042,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -2062,7 +2062,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -2075,10 +2075,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -2096,7 +2096,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -2117,7 +2117,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -2155,7 +2155,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -2196,7 +2196,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -2211,7 +2211,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -2227,12 +2227,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -2240,7 +2240,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -2271,7 +2271,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -2292,7 +2292,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -2303,7 +2303,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -2338,19 +2338,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -2372,7 +2372,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -2421,7 +2421,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -2501,7 +2501,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -2552,7 +2552,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -2664,7 +2664,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -2684,7 +2684,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -2697,10 +2697,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -2718,7 +2718,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -2739,7 +2739,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -2777,7 +2777,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -2818,7 +2818,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -2833,7 +2833,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -2849,12 +2849,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -2862,7 +2862,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -2893,7 +2893,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -2914,7 +2914,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -2925,7 +2925,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -2960,19 +2960,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -2994,7 +2994,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -3043,7 +3043,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -3123,7 +3123,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -3174,7 +3174,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -3279,7 +3279,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -3299,7 +3299,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -3312,10 +3312,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -3333,7 +3333,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -3354,7 +3354,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -3392,7 +3392,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -3433,7 +3433,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -3448,7 +3448,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -3464,12 +3464,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -3477,7 +3477,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -3508,7 +3508,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -3529,7 +3529,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -3540,7 +3540,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -3575,19 +3575,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -3609,7 +3609,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -3658,7 +3658,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -3738,7 +3738,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -3789,7 +3789,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -3887,7 +3887,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -3907,7 +3907,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -3920,10 +3920,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -3941,7 +3941,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -3962,7 +3962,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -4000,7 +4000,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -4041,7 +4041,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -4056,7 +4056,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -4072,12 +4072,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -4085,7 +4085,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -4116,7 +4116,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -4137,7 +4137,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -4148,7 +4148,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -4183,19 +4183,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -4217,7 +4217,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -4266,7 +4266,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -4346,7 +4346,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -4397,7 +4397,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -4475,7 +4475,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -4495,7 +4495,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -4508,10 +4508,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -4529,7 +4529,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -4550,7 +4550,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -4588,7 +4588,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -4629,7 +4629,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -4644,7 +4644,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -4660,12 +4660,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -4673,7 +4673,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -4704,7 +4704,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -4725,7 +4725,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -4736,7 +4736,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -4771,19 +4771,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -4805,7 +4805,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -4854,7 +4854,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -4934,7 +4934,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -4985,7 +4985,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -5055,7 +5055,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -5075,7 +5075,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -5088,10 +5088,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -5109,7 +5109,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -5130,7 +5130,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -5168,7 +5168,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -5209,7 +5209,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -5224,7 +5224,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -5240,12 +5240,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -5253,7 +5253,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -5284,7 +5284,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -5305,7 +5305,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -5316,7 +5316,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -5351,19 +5351,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -5385,7 +5385,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -5434,7 +5434,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -5514,7 +5514,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -5565,7 +5565,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -5630,7 +5630,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -5650,7 +5650,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -5663,10 +5663,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -5684,7 +5684,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -5705,7 +5705,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -5743,7 +5743,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -5784,7 +5784,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -5799,7 +5799,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -5815,12 +5815,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -5828,7 +5828,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -5859,7 +5859,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -5880,7 +5880,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -5891,7 +5891,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -5926,19 +5926,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -5960,7 +5960,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -6009,7 +6009,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -6089,7 +6089,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -6140,7 +6140,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -6192,7 +6192,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -6212,7 +6212,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -6225,10 +6225,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -6246,7 +6246,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -6267,7 +6267,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -6305,7 +6305,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -6346,7 +6346,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -6361,7 +6361,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -6377,12 +6377,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -6390,7 +6390,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -6421,7 +6421,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -6442,7 +6442,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -6453,7 +6453,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -6488,19 +6488,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -6522,7 +6522,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -6571,7 +6571,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -6651,7 +6651,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -6702,7 +6702,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -6748,7 +6748,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -6768,7 +6768,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -6781,10 +6781,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -6802,7 +6802,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -6823,7 +6823,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -6861,7 +6861,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -6902,7 +6902,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -6917,7 +6917,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -6933,12 +6933,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -6946,7 +6946,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -6977,7 +6977,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -6998,7 +6998,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -7009,7 +7009,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -7044,19 +7044,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -7078,7 +7078,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -7127,7 +7127,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -7207,7 +7207,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -7258,7 +7258,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -7401,7 +7401,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -7421,7 +7421,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -7434,10 +7434,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -7455,7 +7455,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -7476,7 +7476,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -7514,7 +7514,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -7555,7 +7555,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -7570,7 +7570,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -7586,12 +7586,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -7599,7 +7599,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -7630,7 +7630,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -7651,7 +7651,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -7662,7 +7662,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -7697,19 +7697,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -7731,7 +7731,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -7780,7 +7780,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -7860,7 +7860,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -7911,7 +7911,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -8064,7 +8064,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -8084,7 +8084,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -8097,10 +8097,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -8118,7 +8118,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -8139,7 +8139,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -8177,7 +8177,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -8218,7 +8218,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -8233,7 +8233,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -8249,12 +8249,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -8262,7 +8262,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -8293,7 +8293,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -8314,7 +8314,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -8325,7 +8325,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -8360,19 +8360,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -8394,7 +8394,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -8443,7 +8443,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -8523,7 +8523,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -8574,7 +8574,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
 
@@ -8731,7 +8731,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-async 
+# Removed incomplete async statement
 
 # --- Refresh token helpers ---
 def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
@@ -8751,7 +8751,7 @@ def create_refresh_token(data: dict, expires_delta: timedelta | None = None):
     token = jwt.encode(to_encode, SECRET_KEY, algorithm="HS256")
     return token, jti
 
-async def store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
+# Removed incomplete async statementdef store_refresh_token(jti: str, username: str = Field(..., example="Red Toran"), expires_at: datetime):
     """Store refresh token metadata in the DB for revocation and rotation."""
     try:
         await db.refresh_tokens.insert_one({
@@ -8764,10 +8764,10 @@ async def store_refresh_token(jti: str, username: str = Field(..., example="Red 
     except Exception as e:
         logger.error("Error storing refresh token: %s", e)
 
-async def revoke_refresh_token(jti: str):
+# Removed incomplete async statementdef revoke_refresh_token(jti: str):
     await db.refresh_tokens.update_one({"jti": jti}, {"$set": {"revoked": True}})
 
-async def is_refresh_token_valid(jti: str):
+# Removed incomplete async statementdef is_refresh_token_valid(jti: str):
     doc = await db.refresh_tokens.find_one({"jti": jti})
     if not doc:
         return False
@@ -8785,7 +8785,7 @@ def get_current_user(username: str = Field(..., example="Red Toran") = Depends(v
 
 # Auth routes
 @api_router.post("/auth/register", response_model=User)
-async def register(user_data: UserCreate):
+# Removed incomplete async statementdef register(user_data: UserCreate):
     # Check if user exists
     existing_user = await db.users.find_one({"username": user_data.username})
     if existing_user:
@@ -8806,7 +8806,7 @@ async def register(user_data: UserCreate):
 
 
 @api_router.post("/auth/login")
-async def login(user_data: UserLogin, response: Response):
+# Removed incomplete async statementdef login(user_data: UserLogin, response: Response):
     # Find user
     user = await db.users.find_one({"username": user_data.username})
     if not user or not verify_password(user_data.password, user['password_hash']):
@@ -8844,7 +8844,7 @@ async def login(user_data: UserLogin, response: Response):
 
 
 @api_router.post("/auth/refresh")
-async def refresh_token(request: Request, response: Response):
+# Removed incomplete async statementdef refresh_token(request: Request, response: Response):
     """Refresh access token using refresh token cookie. Rotates refresh token."""
     token = request.cookies.get("refresh_token")
     if not token:
@@ -8885,7 +8885,7 @@ async def refresh_token(request: Request, response: Response):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @api_router.post("/auth/logout")
-async def logout(request: Request, response: Response):
+# Removed incomplete async statementdef logout(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
     if token:
         try:
@@ -8900,7 +8900,7 @@ async def logout(request: Request, response: Response):
     return {"detail": "Logged out"}
 
 @api_router.post("/products", response_model=Product)
-async def create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_product(product_data: ProductCreate, current_user: User = Depends(get_current_user)):
     # Check if product code exists
     existing_product = await db.products.find_one({"code": product_data.code})
     if existing_product:
@@ -8916,12 +8916,12 @@ async def create_product(product_data: ProductCreate, current_user: User = Depen
     return product_obj
 
 @api_router.get("/products", response_model=List[Product])
-async def get_products(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_products(current_user: User = Depends(get_current_user)):
     products = await db.products.find().to_list(1000)
     return [Product(**product) for product in products]
 
 @api_router.get("/products/{product_id}", response_model=Product)
-async def get_product(product_id: str, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_product(product_id: str, current_user: User = Depends(get_current_user)):
     product = await db.products.find_one({"id": product_id})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -8929,7 +8929,7 @@ async def get_product(product_id: str, current_user: User = Depends(get_current_
 
 # Stock routes
 @api_router.get("/stock", response_model=List[dict])
-async def get_stock_overview(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_stock_overview(current_user: User = Depends(get_current_user)):
     # Get stock with product details
     pipeline = [
         {
@@ -8960,7 +8960,7 @@ async def get_stock_overview(current_user: User = Depends(get_current_user)):
     return stock_data
 
 @api_router.put("/stock", response_model=Stock)
-async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_stock(stock_data: StockUpdate, current_user: User = Depends(get_current_user)):
     # Find existing stock
     stock = await db.stock.find_one({"product_id": stock_data.product_id})
     if not stock:
@@ -8981,7 +8981,7 @@ async def update_stock(stock_data: StockUpdate, current_user: User = Depends(get
 
 # Order routes
 @api_router.post("/orders", response_model=Order)
-async def create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_order(order_data: OrderCreate, current_user: User = Depends(get_current_user)):
     # Verify product exists
     product = await db.products.find_one({"id": order_data.product_id})
     if not product:
@@ -8992,7 +8992,7 @@ async def create_order(order_data: OrderCreate, current_user: User = Depends(get
     return order_obj
 
 @api_router.get("/orders", response_model=List[dict])
-async def get_orders(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_orders(current_user: User = Depends(get_current_user)):
     # Get orders with product details
     pipeline = [
         {
@@ -9027,19 +9027,19 @@ async def get_orders(current_user: User = Depends(get_current_user)):
 
 # Laborer routes
 @api_router.post("/laborers", response_model=Laborer)
-async def create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_laborer(laborer_data: LaborerCreate, current_user: User = Depends(get_current_user)):
     laborer_obj = Laborer(**laborer_data.dict())
     await db.laborers.insert_one(laborer_obj.dict())
     return laborer_obj
 
 @api_router.get("/laborers", response_model=List[Laborer])
-async def get_laborers(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_laborers(current_user: User = Depends(get_current_user)):
     laborers = await db.laborers.find({"is_active": True}).to_list(1000)
     return [Laborer(**laborer) for laborer in laborers]
 
 # Labor Assignment routes
 @api_router.post("/labor-assignments", response_model=LaborAssignment)
-async def create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef create_labor_assignment(assignment_data: LaborAssignmentCreate, current_user: User = Depends(get_current_user)):
     # Verify laborer and product exist
     laborer = await db.laborers.find_one({"id": assignment_data.laborer_id})
     product = await db.products.find_one({"id": assignment_data.product_id})
@@ -9061,7 +9061,7 @@ async def create_labor_assignment(assignment_data: LaborAssignmentCreate, curren
     return assignment_obj
 
 @api_router.get("/labor-assignments", response_model=List[dict])
-async def get_labor_assignments(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_labor_assignments(current_user: User = Depends(get_current_user)):
     # Get assignments with laborer and product details
     pipeline = [
         {
@@ -9110,7 +9110,7 @@ async def get_labor_assignments(current_user: User = Depends(get_current_user)):
     return assignments
 
 @api_router.put("/labor-assignments/{assignment_id}", response_model=dict)
-async def update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef update_labor_assignment(assignment_id: str, update_data: LaborAssignmentUpdate, current_user: User = Depends(get_current_user)):
     # Find assignment
     assignment = await db.labor_assignments.find_one({"id": assignment_id})
     if not assignment:
@@ -9190,7 +9190,7 @@ async def update_labor_assignment(assignment_id: str, update_data: LaborAssignme
 
 # Dashboard stats
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user: User = Depends(get_current_user)):
+# Removed incomplete async statementdef get_dashboard_stats(current_user: User = Depends(get_current_user)):
     # Get basic counts
     total_products = await db.products.count_documents({})
     total_orders = await db.orders.count_documents({})
@@ -9241,6 +9241,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
+# Removed incomplete async statementdef shutdown_db_client():
     client.close()
 
