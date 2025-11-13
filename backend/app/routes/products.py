@@ -9,8 +9,7 @@ from typing import List
 router = APIRouter(prefix="", tags=["General"])
 
 @router.post("/products", response_model=Product, summary="Create a product", description="Admins can create a new product.")
-@requires_role("ADMIN")
-async def create_product(product_data: ProductCreate):
+async def create_product(product_data: ProductCreate, user=Depends(requires_role("ADMIN"))):
     existing = await db.products.find_one({"code": product_data.code})
     if existing:
         raise HTTPException(status_code=400, detail="Product code already exists")
