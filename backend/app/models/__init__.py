@@ -182,7 +182,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -822,7 +822,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -1457,7 +1457,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -2088,7 +2088,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -2710,7 +2710,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -3325,7 +3325,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -3933,7 +3933,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -4521,7 +4521,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -5101,7 +5101,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -5676,7 +5676,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -6238,7 +6238,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -6794,7 +6794,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -7447,7 +7447,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -8110,7 +8110,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
@@ -8777,7 +8777,7 @@ async def store_refresh_token(jti: str, username: str, expires_at: datetime):
         return False
     return True
 
-def get_current_user(username: str = Field(..., example="Red Toran") = Depends(verify_token)):
+async def get_current_user(username: str = Depends(verify_token)):
     user = await db.users.find_one({"username": username})
     if user is None:
         raise HTTPException(status_code=401, detail="User not found")
